@@ -22,6 +22,15 @@ This is a personal project. It has been tested with one MPC Sample (firmware 1.4
 
 > **Developer Mode has no password.** Any device you connect to the MPC over USB can then read and change everything on it. Only connect devices you trust.
 
+## Install
+
+1. On your phone, download the APK from the [latest release](https://github.com/bartvw/CardReaderForMPC/releases/latest).
+2. Open it, and allow your browser or file manager to install apps if Android asks.
+
+The app isn't in the Play Store and doesn't update itself. To check the download, compare its SHA-256 with the one in the release notes. All releases are signed with the certificate that has this SHA-256 fingerprint:
+
+`df3aa8a697bc4261af5c25174ddb75822e854891f7eb86134530d683ab439bb9`
+
 ## Use
 
 1. Connect the MPC to the phone. If the app can't find it, save your project and restart the MPC with the cable plugged in.
@@ -32,7 +41,7 @@ Keep the cable connected until an upload is finished.
 
 ## Build
 
-There is no ready-made APK here. You need Docker, and `adb` to install the app.
+You need Docker, and `adb` to install the app. An app you build yourself has a different signing key, so remove the release version first.
 
 1. Download the two Android SDK packages named in [toolchain/SHA256SUMS](toolchain/SHA256SUMS) from `https://dl.google.com/android/repository/` into `toolchain/dl/`. By using them you accept the [Android SDK license](https://developer.android.com/studio/terms).
 2. Then:
