@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="nl.bart.mpcexports" android:versionCode="5" android:versionName="0.5">
+    <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="36"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <!-- Local network access (shown as "Nearby devices"); only asked when Android blocks the connection. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
+    <application android:label="Card Reader for MPC" android:icon="@drawable/launcher" android:allowBackup="false"
+        android:theme="@style/App">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Shows the MPC as a source in Android's file picker. Only the system can browse it (MANAGE_DOCUMENTS);
+             other apps get read access to just the file that was picked or shared. -->
+        <provider android:name=".MpcProvider" android:authorities="nl.bart.mpcexports.docs"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent-filter>
+        </provider>
+    </application>
+</manifest>
