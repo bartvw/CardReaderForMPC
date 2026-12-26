@@ -1,6 +1,7 @@
 package nl.bart.mpcexports;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -20,9 +21,13 @@ import android.widget.BaseAdapter;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -77,7 +82,18 @@ public final class MainActivity extends Activity {
         TextView sub = Look.text(this, 13, Look.DIM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
         sub.setText("for MPC");
         sub.setLetterSpacing(0.08f);
-        body.addView(sub);
+        TextView licenses = Look.text(this, 13, Look.DIM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        licenses.setText("Licenses");
+        licenses.setGravity(Gravity.CENTER);
+        licenses.setMinHeight(Look.dp(this, 48));
+        licenses.setPadding(gap, 0, gap, 0);
+        licenses.setBackground(Look.pressable(this, Look.PAD, 8));
+        licenses.setOnClickListener(v -> showLicenses());
+        LinearLayout under = new LinearLayout(this);
+        under.setGravity(Gravity.CENTER_VERTICAL);
+        under.addView(sub, new LinearLayout.LayoutParams(0, WRAP, 1));
+        under.addView(licenses);
+        body.addView(under);
 
         // The "display": pad grid as status light, with the status in words next to it.
         LinearLayout screen = new LinearLayout(this);
@@ -129,6 +145,31 @@ public final class MainActivity extends Activity {
         refresh.setOnClickListener(v -> load());
         body.addView(refresh, margins(gap / 2, gap));
         setContentView(body);
+    }
+
+    /** The app's own license and those of the libraries in it, from the same files as in the repository. */
+    private void showLicenses() {
+        StringBuilder all = new StringBuilder("Card Reader for MPC\n\n");
+        try {
+            for (String f : new String[] {"LICENSE", "THIRD_PARTY_NOTICES.md"})
+                try (InputStream in = getAssets().open(f)) {
+                    all.append(new String(in.readAllBytes(), StandardCharsets.UTF_8).replaceAll("(?m)^(```.*\\R|#+ )", "")).append("\n\n");
+                }
+        } catch (IOException e) {
+            throw new IllegalStateException(e); // they are part of the app
+        }
+        all.append("Not affiliated with or endorsed by Akai Professional or inMusic.");
+        int pad = Look.dp(this, 20);
+        TextView text = Look.text(this, 12, Look.TEXT, Typeface.MONOSPACE);
+        text.setText(all);
+        text.setTextIsSelectable(true);
+        text.setPadding(pad, pad, pad, pad);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(text);
+        AlertDialog d = new AlertDialog.Builder(this).setView(scroll).setPositiveButton("Close", null).create();
+        d.getWindow().setBackgroundDrawable(Look.panel(this, Look.PAD, 12));
+        d.show();
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Look.ACCENT);
     }
 
     /** The player at the bottom; only visible once a file is chosen. */

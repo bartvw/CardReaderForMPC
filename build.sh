@@ -5,11 +5,12 @@ set -eu
 cd "$(dirname "$0")"
 mkdir -p out keys
 docker run --rm --platform linux/amd64 --network none \
-  -v "$PWD/app:/app:ro" -v "$PWD/out:/out" -v "$PWD/keys:/keys" mpc-exports-build sh -euc '
+  -v "$PWD/app:/app:ro" -v "$PWD/LICENSE:/assets/LICENSE:ro" \
+  -v "$PWD/THIRD_PARTY_NOTICES.md:/assets/THIRD_PARTY_NOTICES.md:ro" -v "$PWD/out:/out" -v "$PWD/keys:/keys" mpc-exports-build sh -euc '
   BT=/sdk/build-tools; W=$(mktemp -d); mkdir "$W/cls" "$W/dex"
   JSCH=/usr/share/java/jsch.jar; BC=/usr/share/java/bcprov.jar
   $BT/aapt2 compile --dir /app/res -o "$W/res.zip"
-  $BT/aapt2 link -o "$W/a.apk" --java "$W/gen" -I /sdk/android.jar --manifest /app/AndroidManifest.xml "$W/res.zip"
+  $BT/aapt2 link -A /assets -o "$W/a.apk" --java "$W/gen" -I /sdk/android.jar --manifest /app/AndroidManifest.xml "$W/res.zip"
   javac -encoding UTF-8 -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath /sdk/android.jar:$BT/core-lambda-stubs.jar -cp $JSCH:$BC \
     -d "$W/cls" $(find /app/src "$W/gen" -name "*.java")
   # R8 only drops unused Bouncy Castle classes; our code and JSch stay whole and readable.
