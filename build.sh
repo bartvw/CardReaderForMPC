@@ -4,13 +4,14 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p out keys
+APP=${APP:-app} NAME=${NAME:-mpc-exports} # changed only by test/demo/build-demo.sh
 docker run --rm --platform linux/amd64 --network none \
-  -v "$PWD/app:/app:ro" -v "$PWD/LICENSE:/assets/LICENSE:ro" \
+  -e NAME="$NAME" -e AAPT_EXTRA="${AAPT_EXTRA:-}" -v "$PWD/$APP:/app:ro" -v "$PWD/LICENSE:/assets/LICENSE:ro" \
   -v "$PWD/THIRD_PARTY_NOTICES.md:/assets/THIRD_PARTY_NOTICES.md:ro" -v "$PWD/out:/out" -v "$PWD/keys:/keys" mpc-exports-build sh -euc '
   BT=/sdk/build-tools; W=$(mktemp -d); mkdir "$W/cls" "$W/dex"
   JSCH=/usr/share/java/jsch.jar; BC=/usr/share/java/bcprov.jar
   $BT/aapt2 compile --dir /app/res -o "$W/res.zip"
-  $BT/aapt2 link -A /assets -o "$W/a.apk" --java "$W/gen" -I /sdk/android.jar --manifest /app/AndroidManifest.xml "$W/res.zip"
+  $BT/aapt2 link $AAPT_EXTRA -A /assets -o "$W/a.apk" --java "$W/gen" -I /sdk/android.jar --manifest /app/AndroidManifest.xml "$W/res.zip"
   javac -encoding UTF-8 -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath /sdk/android.jar:$BT/core-lambda-stubs.jar -cp $JSCH:$BC \
     -d "$W/cls" $(find /app/src "$W/gen" -name "*.java")
   # R8 only drops unused Bouncy Castle classes; our code and JSch stay whole and readable.
@@ -24,8 +25,8 @@ docker run --rm --platform linux/amd64 --network none \
     keytool -genkeypair -keystore /keys/app.p12 -storetype PKCS12 -storepass:file /keys/pass \
       -alias app -keyalg EC -groupname secp256r1 -validity 10000 -dname "CN=MPC Exports" 2>/dev/null
   fi
-  $BT/apksigner sign --ks /keys/app.p12 --ks-pass file:/keys/pass --out /out/mpc-exports.apk "$W/b.apk"
-  $BT/apksigner verify --print-certs /out/mpc-exports.apk
-  $BT/aapt2 dump badging /out/mpc-exports.apk | grep -E "^package|permission|Sdk"
-  unzip -l /out/mpc-exports.apk'
-shasum -a 256 out/mpc-exports.apk
+  $BT/apksigner sign --ks /keys/app.p12 --ks-pass file:/keys/pass --out /out/$NAME.apk "$W/b.apk"
+  $BT/apksigner verify --print-certs /out/$NAME.apk
+  $BT/aapt2 dump badging /out/$NAME.apk | grep -E "^package|permission|Sdk"
+  unzip -l /out/$NAME.apk'
+shasum -a 256 "out/$NAME.apk"

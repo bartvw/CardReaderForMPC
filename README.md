@@ -2,6 +2,10 @@
 
 An Android app that reads the SD card of an Akai MPC Sample over the USB cable. Play your exports, share them, or pick them directly in another app's upload screen, without taking the card out.
 
+<img src="docs/screenshot.png" width="300" alt="The app, connected: shortcut buttons, a list of exports with share buttons, and a player at the bottom">
+
+*The files in this screenshot are made up.*
+
 - **Exports, newest first**, plus shortcuts to Projects, Samples, Expansions and the whole card.
 - **Preview** audio straight from the MPC.
 - **A source in Android's file picker:** apps that use the standard picker can open files from the MPC. There is no copying first.

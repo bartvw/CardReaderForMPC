@@ -22,4 +22,5 @@ sh test/run-test.sh   # offline; must print ALL PASS
 adb install -r out/mpc-exports.apk
 ```
 `toolchain/dl/` (not in git) needs the two zips named in `toolchain/SHA256SUMS`, from https://dl.google.com/android/repository/.
+`test/demo/build-demo.sh` builds `out/demo.apk`, the same screens with made-up files, for `docs/screenshot.png`. Never use real file names there, and crop the status bar.
 `test/RealMpc.java` lists and reads from a real MPC.
